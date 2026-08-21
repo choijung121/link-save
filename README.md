@@ -36,3 +36,40 @@ npm start
 ```
 
 The native share-sheet target (“link-save” appearing in the OS share modal) needs the next platform integration pass. The production thumbnail pipeline should also move metadata fetching and page screenshots to a Supabase Edge Function, since arbitrary websites cannot be reliably fetched or screenshotted directly from the mobile client.
+
+
+
+
+
+# UI/UX 
+
+## User opens app and sees these components
+### Top screen 
+- Search bar
+    - able to search based on title, links, tags
+### Main middle screen
+- Folders
+    - Opens folder with the list of links added
+    - Does not show links that are not added to the folder
+    - Clicking on folder does not take the user to the All Links page. This opens a new folder page
+    - User is able to add new folders
+- All Links
+    - Shows all the links that the user have saved 
+    - Includes links not saved in the folder
+
+### Bottom screen
+- Nav bar
+    - Folders
+    - All Links
+- Add button
+
+## Universal component where it shows in all pages
+- Nav bar
+- Search bar
+- Add button for links
+    - opens a modal to include
+        - link
+        - title
+        - folder to add
+        - tags
+        - save button

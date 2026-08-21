@@ -1,45 +1,40 @@
 import React from 'react';
-import { FlatList, Image, Pressable, Text, View } from 'react-native';
+import { FlatList } from 'react-native';
 import { styles } from '../styles';
 import { Link } from '../types';
+import { LinkListEmptyState } from './LinkListEmptyState';
+import { LinkListHeader } from './LinkListHeader';
+import { LinkRow } from './LinkRow';
 
-export function LinkList({ links, onEdit }: { links: Link[]; onEdit: (link: Link) => void }) {
+type Props = {
+  links: Link[];
+  query: string;
+  activeFolder: string;
+  onOpen: (link: Link) => void;
+  onEdit: (link: Link) => void;
+  onAdd: () => void;
+  dark?: boolean;
+};
+
+export function LinkList({
+  links,
+  query,
+  activeFolder,
+  onOpen,
+  onEdit,
+  onAdd,
+  dark = false,
+}: Props) {
   return (
     <FlatList
       data={links}
       keyExtractor={(link) => link.id}
-      contentContainerStyle={styles.list}
-      ListHeaderComponent={
-        <View style={styles.listHeader}>
-          <Text style={styles.section}>ALL LINKS</Text>
-          <Text style={styles.count}>{links.length} saved</Text>
-        </View>
+      contentContainerStyle={[styles.list, dark && styles.darkList]}
+      ListHeaderComponent={dark ? null : <LinkListHeader count={links.length} />}
+      renderItem={({ item }) => <LinkRow link={item} dark={dark} onOpen={onOpen} onEdit={onEdit} />}
+      ListEmptyComponent={
+        <LinkListEmptyState query={query} activeFolder={activeFolder} dark={dark} onAdd={onAdd} />
       }
-      renderItem={({ item }) => (
-        <Pressable style={styles.card} onPress={() => onEdit(item)}>
-          <Image
-            source={{ uri: item.thumbnail || `https://image.thum.io/get/${item.url}` }}
-            style={styles.thumb}
-          />
-          <View style={styles.cardBody}>
-            <Text style={styles.cardTitle} numberOfLines={2}>
-              {item.title || item.url}
-            </Text>
-            <Text style={styles.domain} numberOfLines={1}>
-              {item.url.replace(/^https?:\/\//, '')}
-            </Text>
-            <View style={styles.meta}>
-              <Text style={styles.pill}>{item.folder}</Text>
-              {item.tags.slice(0, 2).map((tag) => (
-                <Text key={tag} style={styles.tag}>
-                  #{tag}
-                </Text>
-              ))}
-            </View>
-          </View>
-        </Pressable>
-      )}
-      ListEmptyComponent={<Text style={styles.empty}>No saved links yet. Tap ＋ to add one.</Text>}
     />
   );
 }

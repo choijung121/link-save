@@ -5,18 +5,20 @@ import { styles } from '../styles';
 export function SearchBar({
   query,
   onChange,
+  dark = false,
 }: {
   query: string;
   onChange: (value: string) => void;
+  dark?: boolean;
 }) {
   return (
-    <View style={styles.search}>
-      <Text style={styles.searchIcon}>⌕</Text>
+    <View style={[styles.search, dark && styles.searchDark]}>
+      <Text style={[styles.searchIcon, dark && styles.searchIconDark]}>⌕</Text>
       <TextInput
-        placeholder="Search links, tags, folders..."
         value={query}
         onChangeText={onChange}
-        style={styles.searchInput}
+        placeholderTextColor={dark ? '#A4A4AA' : '#8B8B8B'}
+        style={[styles.searchInput, dark && styles.searchInputDark]}
       />
     </View>
   );

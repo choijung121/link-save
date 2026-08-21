@@ -16,22 +16,23 @@ import { Link } from '../types';
 type Props = {
   visible: boolean;
   folders: string[];
+  defaultFolder?: string;
   initial: Link | null;
   onClose: () => void;
   onSave: (link: Link) => void;
 };
 
-export function Composer({ visible, folders, initial, onClose, onSave }: Props) {
+export function Composer({ visible, folders, initial, defaultFolder, onClose, onSave }: Props) {
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
   const [tags, setTags] = useState('');
-  const [folder, setFolder] = useState('Inbox');
+  const [folder, setFolder] = useState('No folder');
   useEffect(() => {
     setUrl(initial?.url || '');
     setTitle(initial?.title || '');
     setTags(initial?.tags.join(', ') || '');
-    setFolder(initial?.folder || folders[0]);
-  }, [initial, visible, folders]);
+    setFolder(initial?.folder || defaultFolder || 'No folder');
+  }, [initial, visible, folders, defaultFolder]);
   const submit = () => {
     if (!url.trim()) return Alert.alert('Add a link', 'Paste a URL to continue.');
     const normalizedUrl = url.startsWith('http') ? url : `https://${url}`;
@@ -43,7 +44,7 @@ export function Composer({ visible, folders, initial, onClose, onSave }: Props) 
         .split(',')
         .map((tag) => tag.trim())
         .filter(Boolean),
-      folder,
+      folder: folder === 'No folder' ? undefined : folder,
       thumbnail: initial?.thumbnail,
       createdAt: initial?.createdAt || new Date().toISOString(),
     });
@@ -86,7 +87,7 @@ export function Composer({ visible, folders, initial, onClose, onSave }: Props) 
           />
           <Text style={styles.label}>FOLDER</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {folders.map((item) => (
+            {['No folder', ...folders].map((item) => (
               <Pressable
                 key={item}
                 onPress={() => setFolder(item)}

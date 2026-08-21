@@ -3,7 +3,7 @@ export type Link = {
   url: string;
   title: string;
   tags: string[];
-  folder: string;
+  folder?: string;
   thumbnail?: string;
   createdAt: string;
   lastVisited?: string;
