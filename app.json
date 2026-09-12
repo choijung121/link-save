@@ -4,9 +4,17 @@
     "slug": "link-save",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "linksave",
-    "ios": { "supportsTablet": true },
-    "android": { "package": "com.linksave.app" }
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.linksave.app"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-asset"
+    ]
   }
 }

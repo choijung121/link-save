@@ -1,35 +1,39 @@
+import { AppText as Text } from './AppText';
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
+import { Icon } from './Icon';
 import { styles } from '../styles';
 
 export function LinkListEmptyState({
   query,
   activeFolder,
-  dark = false,
   onAdd,
 }: {
   query: string;
-  activeFolder: string;
-  dark?: boolean;
+  activeFolder: string | null;
   onAdd: () => void;
 }) {
   const title = query
     ? 'No matching links'
-    : activeFolder === 'All links'
+    : activeFolder === null
       ? 'Your library is ready'
       : `Nothing in ${activeFolder}`;
 
   return (
-    <View style={[styles.emptyState, dark && styles.darkEmptyState]}>
-      <Text style={styles.emptyIcon}>◌</Text>
-      <Text style={[styles.emptyTitle, dark && styles.darkEmptyTitle]}>{title}</Text>
-      <Text style={[styles.emptyBody, dark && styles.darkEmptyBody]}>
+    <View style={styles.emptyState}>
+      <Icon name={query ? 'search' : 'links'} size={40} />
+      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptyBody}>
         {query
           ? 'Try a different search or clear the query.'
           : 'Save something useful and it will appear here.'}
       </Text>
       {!query && (
-        <Pressable style={styles.emptyAction} onPress={onAdd}>
+        <Pressable
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.emptyAction, pressed && styles.controlDimmed]}
+          onPress={onAdd}
+        >
           <Text style={styles.emptyActionText}>Save a link</Text>
         </Pressable>
       )}
