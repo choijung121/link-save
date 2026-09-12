@@ -86,7 +86,8 @@ export function parseLibrary(raw: string | null, legacy: string | null): Library
     const { folder: oldFolder, ...rest } = link;
     return { ...rest, folderId: folder?.id };
   });
-  return data;
+  // Apply the same integrity checks before committing migrated data.
+  return parseLibrary(JSON.stringify(data), null);
 }
 
 export function filterLinks(
@@ -109,4 +110,31 @@ export function filterLinks(
     .sort((a, b) =>
       newest ? Date.parse(b.createdAt) - Date.parse(a.createdAt) : a.title.localeCompare(b.title)
     );
+}
+
+export type FolderSort = 'name' | 'newest' | 'count';
+
+export function sortFolders(
+  folders: Folder[],
+  counts: Record<string, number>,
+  sort: FolderSort
+): Folder[] {
+  if (sort === 'newest') return [...folders].reverse();
+  return [...folders].sort(
+    (a, b) =>
+      (sort === 'count' ? (counts[b.id] || 0) - (counts[a.id] || 0) : 0) ||
+      a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
+  );
+}
+
+export function removeFolder(library: Library, id: string): Library {
+  return {
+    ...library,
+    folders: library.folders.filter((folder) => folder.id !== id),
+    links: library.links.map((link) => {
+      if (link.folderId !== id) return link;
+      const { folderId, folder, ...savedLink } = link;
+      return savedLink;
+    }),
+  };
 }

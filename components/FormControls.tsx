@@ -109,7 +109,12 @@ export function FormSheet({
         if (!busy) onClose();
       }}
     >
-      <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.sheetScreen}>
+      <SafeAreaView
+        edges={
+          Platform.OS === 'ios' ? ['bottom', 'left', 'right'] : ['top', 'bottom', 'left', 'right']
+        }
+        style={styles.sheetScreen}
+      >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.sheetScreen}

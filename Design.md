@@ -28,7 +28,8 @@ Make the primary workflow clear: **Save → Organize → Find → Open**.
 
 - `Header`: route title, labeled back action, and an accessible-size Save action. Compact the heading hierarchy when text is very large.
 - `SearchBar`: labeled search field with clear action.
-- `FolderGrid`: scrolling folder tiles and create action.
+- `FolderGrid`: scrolling folder tiles and create action; receives sorted data from its parent.
+- `SortDropdown`: shared controlled selection for folder and link sorting, with local expansion state and native chevrons.
 - `LinkRow`: compact link preview with a visible management menu.
 - `FolderNavigation`: safe-area-aware persistent tabs with native blurred material. Use an opaque surface for Reduce Transparency or Increase Contrast. This is a custom tab control, not UIKit UITabBar or Liquid Glass.
 - `FormSheet`, `Field`, and `Button`: shared save-link and create-folder forms.
@@ -71,7 +72,7 @@ Make the primary workflow clear: **Save → Organize → Find → Open**.
 
 ## Deferred capabilities
 
-Folder rename/delete, notes, reminders, favorites, cloud sync, native share-sheet capture, desktop navigation, and richer previews are planned rather than implemented requirements. Add their loading, error, empty, and success states when implementing each feature.
+Folder rename, notes, reminders, favorites, cloud sync, native share-sheet capture, desktop navigation, and richer previews are planned rather than implemented requirements. Add their loading, error, empty, and success states when implementing each feature.
 
 ## Apple alignment references
 

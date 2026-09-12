@@ -11,11 +11,13 @@ export function FolderGrid({
   counts,
   onSelect,
   onAdd,
+  onActions,
 }: {
   folders: Folder[];
   counts: Record<string, number>;
   onSelect: (folder: string) => void;
   onAdd: () => void;
+  onActions: (folder: Folder) => void;
 }) {
   const { width, fontScale } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -37,7 +39,13 @@ export function FolderGrid({
           key={folder.id}
           accessibilityRole="button"
           accessibilityLabel={`${folder.name}, ${counts[folder.id] || 0} ${counts[folder.id] === 1 ? 'link' : 'links'}`}
-          accessibilityHint="Opens folder"
+          accessibilityHint="Opens folder. Touch and hold for folder actions."
+          onLongPress={() => onActions(folder)}
+          delayLongPress={450}
+          accessibilityActions={[{ name: 'longpress', label: 'Folder actions' }]}
+          onAccessibilityAction={(event) => {
+            if (event.nativeEvent.actionName === 'longpress') onActions(folder);
+          }}
           onPress={() => onSelect(folder.id)}
           style={({ pressed }) => [
             styles.folderTile,

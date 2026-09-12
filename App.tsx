@@ -1,16 +1,7 @@
 import { AppText as Text } from './components/AppText';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ActivityIndicator,
-  Alert,
-  Linking,
-  Pressable,
-  ActionSheetIOS,
-  Platform,
-  View,
-} from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { ActivityIndicator, Alert, Linking, Pressable, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Composer } from './components/Composer';
 import { FolderGrid } from './components/FolderGrid';
@@ -19,10 +10,23 @@ import { FolderEditor } from './components/FolderEditor';
 import { Header } from './components/Header';
 import { LinkList } from './components/LinkList';
 import { SearchBar } from './components/SearchBar';
-import { Library, emptyLibrary, filterLinks, newId, validateUrl } from './lib/library';
-import { createLibraryWriter, loadLibrary } from './lib/storage';
+import { filterLinks, validateUrl, removeFolder, FolderSort, sortFolders } from './lib/library';
+import { addFolder, saveLibraryLink } from './lib/libraryMutations';
+import { useLibrary } from './hooks/useLibrary';
+import { showActionMenu } from './utils/actionMenu';
+import { SortDropdown } from './components/SortDropdown';
 import { styles } from './styles';
-import { Link } from './types';
+import { Folder, Link } from './types';
+
+const FOLDER_SORT_OPTIONS = [
+  { value: 'name', label: 'Name' },
+  { value: 'newest', label: 'Newest folder' },
+  { value: 'count', label: 'Link count' },
+] as const;
+const LINK_SORT_OPTIONS = [
+  { value: 'newest', label: 'Date added' },
+  { value: 'name', label: 'Name' },
+] as const;
 
 export default function App() {
   return (
@@ -33,55 +37,28 @@ export default function App() {
 }
 
 function LibraryApp() {
-  const [library, setLibrary] = useState<Library>(emptyLibrary);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-  const [reload, setReload] = useState(0);
-  const writer = useRef<ReturnType<typeof createLibraryWriter> | null>(null);
+  const { library, loading, loadError, update, retry } = useLibrary();
   const [query, setQuery] = useState('');
   const [showComposer, setShowComposer] = useState(false);
   const [showFolderEditor, setShowFolderEditor] = useState(false);
   const [editing, setEditing] = useState<Link | null>(null);
   const [activeFolder, setActiveFolder] = useState<string | null>(null);
   const [view, setView] = useState<'folders' | 'all' | 'folder'>('folders');
+  const [folderSort, setFolderSort] = useState<FolderSort>('name');
   const [sortNewest, setSortNewest] = useState(true);
   const folderName =
     library.folders.find((folder) => folder.id === activeFolder)?.name || 'All links';
-  useEffect(() => {
-    let alive = true;
-    setLoading(true);
-    setLoadError(false);
-    loadLibrary(AsyncStorage)
-      .then((data) => {
-        if (!alive) return;
-        setLibrary(data);
-        writer.current = createLibraryWriter(AsyncStorage, data, setLibrary);
-      })
-      .catch(() => {
-        if (alive) setLoadError(true);
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
-  }, [reload]);
   const visibleLinks = useMemo(
     () => filterLinks(library, activeFolder, query, sortNewest),
     [library, activeFolder, query, sortNewest]
   );
   const counts = useMemo(() => {
-    const result: Record<string, number> = {};
+    const result: Record<string, number> = Object.create(null);
     library.links.forEach((link) => {
       if (link.folderId) result[link.folderId] = (result[link.folderId] || 0) + 1;
     });
     return result;
   }, [library.links]);
-  const update = async (change: (current: Library) => Library) => {
-    if (!writer.current) throw new Error('Your library is still loading.');
-    await writer.current(change);
-  };
   const openNew = () => {
     setEditing(null);
     setShowComposer(true);
@@ -91,12 +68,7 @@ function LibraryApp() {
     setShowComposer(true);
   };
   const saveLink = async (link: Link) => {
-    await update((current) => ({
-      ...current,
-      links: editing
-        ? current.links.map((item) => (item.id === link.id ? link : item))
-        : [link, ...current.links],
-    }));
+    await update((current) => saveLibraryLink(current, link, editing !== null));
     setShowComposer(false);
   };
   const deleteLink = (link: Link) =>
@@ -115,27 +87,31 @@ function LibraryApp() {
         },
       },
     ]);
-  const showActions = (link: Link) => {
-    if (Platform.OS === 'ios') {
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          title: link.title,
-          options: ['Cancel', 'Edit or move', 'Delete link'],
-          cancelButtonIndex: 0,
-          destructiveButtonIndex: 2,
-        },
-        (index) => {
-          if (index === 1) openEdit(link);
-          if (index === 2) deleteLink(link);
-        }
-      );
-    } else {
-      Alert.alert(link.title, 'Manage this saved link', [
-        { text: 'Edit or move', onPress: () => openEdit(link) },
-        { text: 'Delete', style: 'destructive', onPress: () => deleteLink(link) },
+  const showActions = (link: Link) =>
+    showActionMenu(link.title, [
+      { label: 'Edit or move', onPress: () => openEdit(link) },
+      { label: 'Delete link', destructive: true, onPress: () => deleteLink(link) },
+    ]);
+  const showFolderActions = (folder: Folder) => {
+    const confirmDelete = () =>
+      Alert.alert(`Delete “${folder.name}”?`, 'Your saved links will stay in All links.', [
         { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Delete folder',
+          style: 'destructive',
+          onPress: () => {
+            void update((current) => removeFolder(current, folder.id)).catch(() =>
+              Alert.alert(
+                'Could not delete folder',
+                'Your folder is still saved. Please try again.'
+              )
+            );
+          },
+        },
       ]);
-    }
+    showActionMenu(folder.name, [
+      { label: 'Delete folder', destructive: true, onPress: confirmDelete },
+    ]);
   };
   const openLink = async (link: Link) => {
     try {
@@ -180,7 +156,7 @@ function LibraryApp() {
               <Pressable
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.emptyAction, pressed && styles.controlDimmed]}
-                onPress={() => setReload((value) => value + 1)}
+                onPress={retry}
               >
                 <Text style={styles.emptyActionText}>Retry</Text>
               </Pressable>
@@ -191,27 +167,35 @@ function LibraryApp() {
         <>
           <SearchBar query={query} onChange={setQuery} />
           {view === 'folders' && !query.trim() ? (
-            <FolderGrid
-              folders={library.folders}
-              counts={counts}
-              onSelect={(id) => {
-                setActiveFolder(id);
-                setQuery('');
-                setView('folder');
-              }}
-              onAdd={() => setShowFolderEditor(true)}
-            />
+            <>
+              <SortDropdown
+                label="Sort folders"
+                summary={`${library.folders.length} ${library.folders.length === 1 ? 'folder' : 'folders'}`}
+                value={folderSort}
+                options={FOLDER_SORT_OPTIONS}
+                onChange={setFolderSort}
+              />
+              <FolderGrid
+                folders={sortFolders(library.folders, counts, folderSort)}
+                counts={counts}
+                onActions={showFolderActions}
+                onSelect={(id) => {
+                  setActiveFolder(id);
+                  setQuery('');
+                  setView('folder');
+                }}
+                onAdd={() => setShowFolderEditor(true)}
+              />
+            </>
           ) : (
             <>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Sort by ${sortNewest ? 'date added' : 'name'}. Change sort order`}
-                style={({ pressed }) => [styles.sortBar, pressed && styles.controlDimmed]}
-                onPress={() => setSortNewest((value) => !value)}
-              >
-                <Text style={styles.sortLabel}>Sort by</Text>
-                <Text style={styles.sortValue}>{sortNewest ? 'Date added' : 'Name'} ›</Text>
-              </Pressable>
+              <SortDropdown
+                label="Sort links"
+                summary="Sort by"
+                value={sortNewest ? 'newest' : 'name'}
+                options={LINK_SORT_OPTIONS}
+                onChange={(value) => setSortNewest(value === 'newest')}
+              />
               <LinkList
                 links={visibleLinks}
                 query={query.trim()}
@@ -244,13 +228,7 @@ function LibraryApp() {
             visible={showFolderEditor}
             onClose={() => setShowFolderEditor(false)}
             onSave={async (name) => {
-              await update((current) => {
-                if (
-                  current.folders.some((folder) => folder.name.toLowerCase() === name.toLowerCase())
-                )
-                  throw new Error('A folder with this name already exists.');
-                return { ...current, folders: [...current.folders, { id: newId(), name }] };
-              });
+              await update((current) => addFolder(current, name));
               setShowFolderEditor(false);
             }}
           />

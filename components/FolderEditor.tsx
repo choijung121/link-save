@@ -1,6 +1,5 @@
 import { AppText as Text } from './AppText';
 import React, { useEffect, useRef, useState } from 'react';
-import {} from 'react-native';
 import { styles } from '../styles';
 import { Button, Field, FormSheet } from './FormControls';
 export function FolderEditor({

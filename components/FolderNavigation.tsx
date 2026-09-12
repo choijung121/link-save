@@ -2,8 +2,7 @@ import { AppText as Text } from './AppText';
 import React from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BlurView } from 'expo-blur';
-import { useAccessibilityPreferences } from '../hooks/useAccessibilityPreferences';
+import { GlassSurface } from './GlassSurface';
 import { styles } from '../styles';
 import { tokens } from '../theme/tokens';
 import { Icon } from './Icon';
@@ -20,7 +19,6 @@ export function FolderNavigation({
 }) {
   const insets = useSafeAreaInsets();
   const { fontScale } = useWindowDimensions();
-  const { solidMaterials } = useAccessibilityPreferences();
   return (
     <View
       pointerEvents="box-none"
@@ -33,16 +31,7 @@ export function FolderNavigation({
         },
       ]}
     >
-      <View style={styles.tabMaterial}>
-        {solidMaterials ? (
-          <View style={styles.solidMaterial} />
-        ) : (
-          <BlurView
-            tint="systemChromeMaterial"
-            intensity={tokens.material.intensity}
-            style={styles.materialFill}
-          />
-        )}
+      <GlassSurface style={styles.tabMaterial}>
         <View style={styles.tabItems}>
           {(
             [
@@ -85,7 +74,7 @@ export function FolderNavigation({
             </Pressable>
           ))}
         </View>
-      </View>
+      </GlassSurface>
       {fontScale <= 1.5 ? (
         <Pressable
           onPress={onAdd}

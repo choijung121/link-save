@@ -10,7 +10,9 @@ const adaptive = (
     : light;
 export const tokens = {
   color: {
-    canvas: adaptive('#FFFFFF', '#000000'),
+    canvas: adaptive('#F4F7FC', '#080C14'),
+    glass: adaptive('rgba(255,255,255,0.38)', 'rgba(25,35,53,0.38)'),
+    glassEdge: adaptive('rgba(255,255,255,0.9)', 'rgba(180,205,240,0.35)', '#636366', '#AEAEB2'),
     control: adaptive('#F2F2F7', '#1C1C1E'),
     selected: adaptive('#E5E5EA', '#3A3A3C'),
     primary: adaptive('#000000', '#FFFFFF'),

@@ -63,3 +63,12 @@ Not verified: full VoiceOver navigation, software-keyboard behavior, Reduce Moti
 ## Final check — September 12, 2026
 
 TypeScript, all 9 regression tests, and `git diff --check` pass. The final light-mode library screen was recaptured. The editor was closed without saving changes. Simulator content size is restored to `large`, Increase Contrast is disabled, and appearance is light. Large-text scrolling remains unverified by automation; the other coverage limits above still apply.
+
+
+## Code review and shared controls — September 12, 2026
+
+Reviewed application components, hooks, persistence, domain logic, styles, and configuration. Extracted shared sorting controls and native action menus; moved storage lifecycle into `useLibrary` and creation/save rules into `libraryMutations`. Folder sorting now survives navigation during the session. Fixed Android modal top safe-area padding, duplicate-ID migration, and stale editor snapshots overwriting newer visit metadata.
+
+Validation: `npm run typecheck`, all 14 regression tests, and `git diff --check` pass. The three added regression tests cover rejected legacy duplicates without storage writes, normalized folder creation, and link edits preserving current visit metadata while rejecting missing records/folders. No new dependencies.
+
+This review did not rerun simulator or physical-device UI verification. Shared dropdown interaction, VoiceOver, Android modal insets, and large-text layouts still require device verification. Sort preferences are session-only.

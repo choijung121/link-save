@@ -1,4 +1,3 @@
-import { AppText as Text } from './AppText';
 import React from 'react';
 import { TextInput, View, useWindowDimensions } from 'react-native';
 import { tokens } from '../theme/tokens';

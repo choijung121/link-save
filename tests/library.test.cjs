@@ -124,3 +124,74 @@ test('read failures propagate instead of overwriting storage', async () => {
   );
   assert.equal(writes, 0);
 });
+
+test('deleting a folder preserves links and produces valid persisted data', () => {
+  const { removeFolder } = require('../.test-build/lib/library');
+  const data = emptyLibrary();
+  const id = data.folders[0].id;
+  data.links = [
+    { ...link, folderId: id, folder: 'Inbox' },
+    { ...link, id: 'two', folderId: data.folders[1].id },
+  ];
+  const next = removeFolder(data, id);
+  assert.equal(
+    next.folders.some((folder) => folder.id === id),
+    false
+  );
+  assert.equal(next.links.length, 2);
+  assert.equal(next.links[0].folderId, undefined);
+  assert.equal(next.links[0].folder, undefined);
+  assert.equal(next.links[1].folderId, data.folders[1].id);
+  assert.deepEqual(parseLibrary(JSON.stringify(next), null), next);
+  assert.equal(data.links[0].folderId, id);
+});
+
+test('folder sorts handle numeric names, counts, ties and creation order without mutation', () => {
+  const { sortFolders } = require('../.test-build/lib/library');
+  const folders = [
+    { id: 'a', name: 'Folder 10' },
+    { id: 'b', name: 'Folder 2' },
+    { id: 'c', name: 'Alpha' },
+  ];
+  const ids = (items) => items.map((item) => item.id);
+  assert.deepEqual(ids(sortFolders(folders, {}, 'name')), ['c', 'b', 'a']);
+  assert.deepEqual(ids(sortFolders(folders, {}, 'newest')), ['c', 'b', 'a']);
+  assert.deepEqual(ids(sortFolders(folders, { a: 2, b: 2 }, 'count')), ['b', 'a', 'c']);
+  assert.deepEqual(ids(folders), ['a', 'b', 'c']);
+  assert.deepEqual(sortFolders([], {}, 'count'), []);
+});
+
+test('invalid legacy duplicates never get committed to the new storage key', async () => {
+  let writes = 0;
+  await assert.rejects(
+    loadLibrary({
+      getItem: async (key) => (key === LEGACY_KEY ? JSON.stringify([link, link]) : null),
+      setItem: async () => {
+        writes++;
+      },
+    })
+  );
+  assert.equal(writes, 0);
+});
+
+test('folder creation normalizes names and rejects duplicates without mutation', () => {
+  const { addFolder } = require('../.test-build/lib/libraryMutations');
+  const data = emptyLibrary();
+  const next = addFolder(data, '  Travel  ');
+  assert.equal(next.folders.at(-1).name, 'Travel');
+  assert.equal(data.folders.length, 3);
+  assert.throws(() => addFolder(next, ' travel '), /already exists/);
+  assert.throws(() => addFolder(data, '   '), /Enter a folder name/);
+});
+
+test('edits preserve visit metadata saved after the editor opened', () => {
+  const { saveLibraryLink } = require('../.test-build/lib/libraryMutations');
+  const data = { ...emptyLibrary(), links: [{ ...link, lastVisited: '2026-09-12T12:00:00.000Z' }] };
+  const next = saveLibraryLink(data, { ...link, title: 'Edited' }, true);
+  assert.equal(next.links[0].title, 'Edited');
+  assert.equal(next.links[0].lastVisited, data.links[0].lastVisited);
+  assert.equal(data.links[0].title, 'Guide');
+  assert.throws(() => saveLibraryLink(data, { ...link, folderId: 'deleted' }, true));
+  assert.throws(() => saveLibraryLink(data, { ...link, id: 'deleted' }, true));
+  assert.throws(() => saveLibraryLink(data, link, false));
+});

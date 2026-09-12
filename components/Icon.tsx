@@ -13,6 +13,8 @@ const symbols = {
   back: ['chevron.left', 'chevron-back'],
   close: ['xmark', 'close'],
   more: ['ellipsis', 'ellipsis-horizontal'],
+  chevronUp: ['chevron.up', 'chevron-up'],
+  chevronDown: ['chevron.down', 'chevron-down'],
   check: ['checkmark', 'checkmark'],
 } as const;
 export function Icon({
