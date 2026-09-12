@@ -5,9 +5,13 @@ A local-first link library built with React Native, Expo, and TypeScript.
 ## Run
 
 ```sh
+nvm install
+nvm use
 npm install
-npm start
+npm start -- --clear
 ```
+
+Use Node 22 LTS (`.nvmrc`). Expo SDK 55 uses React Native 0.83 and React 19.2. For iOS 26, use Xcode 26.2 or newer and an iOS 26 simulator with an SDK 55-compatible Expo Go app. Press Shift+I in Metro to choose the simulator; upgrading Expo does not switch the simulator OS automatically.
 
 Press `i` for an installed iOS simulator or `a` for an Android emulator. Xcode is required for iOS. The app currently targets native mobile; web support is not configured or verified.
 

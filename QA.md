@@ -72,3 +72,13 @@ Reviewed application components, hooks, persistence, domain logic, styles, and c
 Validation: `npm run typecheck`, all 14 regression tests, and `git diff --check` pass. The three added regression tests cover rejected legacy duplicates without storage writes, normalized folder creation, and link edits preserving current visit metadata while rejecting missing records/folders. No new dependencies.
 
 This review did not rerun simulator or physical-device UI verification. Shared dropdown interaction, VoiceOver, Android modal insets, and large-text layouts still require device verification. Sort preferences are session-only.
+
+## Expo SDK 55 upgrade — September 12, 2026
+
+The initial SDK 55 edit left React Native, React, and Expo modules on SDK 53 versions; Node 20.18.3 was also unsupported. Aligned all packages using Expo's SDK 55 recommendations, including React Native 0.83.10, React 19.2.0, React types, and TypeScript. Added `.nvmrc` for Node 22 and an engines requirement; installed Node 22.23.2 locally through nvm. Renamed the formatting script to `format` to resolve an Expo Doctor script-name conflict.
+
+Validated under Node 22: dependency check, all 18 Expo Doctor checks, TypeScript, all 14 regression tests, and production iOS Hermes export. Development bundle also compiled. Xcode 26.3 and iOS 26.3.1 runtime are installed. Existing library storage and schema were not changed. Reverting this upgrade requires restoring package.json/package-lock.json together and reinstalling dependencies; no saved-data migration is necessary.
+
+The SDK upgrade enables iOS 26 compatibility but does not replace the current BlurView-based custom surfaces with native Liquid Glass views. Native release builds and physical devices remain unverified.
+
+Installed SDK 55 Expo Go on the iPhone 17 Pro / iOS 26.3 simulator. App launch timed out; a retry through localhost failed with `NSMachErrorDomain, code=-308` (`server died`). Runtime UI verification on iOS 26 is therefore blocked by the simulator service failure, despite successful bundling and static checks. Metro remains available on port 8082.
