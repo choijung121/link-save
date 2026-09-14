@@ -44,7 +44,7 @@ export function FolderNavigation({
               },
               {
                 id: 'all',
-                label: 'All links',
+                label: 'All Links',
                 icon: 'links',
                 activeIcon: 'links',
                 onPress: onAllLinks,

@@ -33,7 +33,7 @@ export function Header({
           style={[styles.title, styles.headingText, fontScale > 1.5 && styles.accessibleTitle]}
           accessibilityRole="header"
         >
-          {view === 'folders' ? 'Folders' : view === 'all' ? 'All links' : folderName}
+          {view === 'folders' ? 'Folders' : view === 'all' ? 'All Links' : folderName}
         </Text>
         {fontScale > 1.5 && onAdd ? (
           <Pressable
